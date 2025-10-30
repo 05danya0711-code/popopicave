@@ -1,0 +1,343 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PolitCave</title>
+<link rel="icon" href="https://i.yapx.ru/a11TX.png" />
+<style>
+  :root{
+    --bg:#0b0f14;
+    --panel:#0f1720;
+    --accent:#1ed760; /* яркий зеленый акцент */
+    --muted:#98a0ad;
+    --glass: rgba(255,255,255,0.03);
+    --glow: 0 8px 30px rgba(30,215,96,0.08);
+    font-family: Inter, ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(800px 400px at 10% 10%, rgba(30,215,96,0.04), transparent 6%),
+      radial-gradient(600px 300px at 90% 90%, rgba(100,150,255,0.03), transparent 5%),
+      var(--bg);
+    color:#e6eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+  }
+
+  .container{
+    width:1100px;
+    max-width:98%;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.04);
+    border-radius:14px;
+    padding:20px;
+    display:grid;
+    grid-template-columns: 340px 1fr 360px;
+    gap:18px;
+    box-shadow: var(--glow);
+    align-items:start;
+  }
+
+  /* left panel */
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .logo{
+    width:64px;height:64px;border-radius:12px;
+    background:url("https://i.yapx.ru/a11TX.png") center/cover no-repeat;
+    box-shadow:0 6px 20px rgba(0,0,0,0.6);
+    border:1px solid rgba(255,255,255,0.05);
+  }
+  .title{
+    line-height:1;
+  }
+  .title h1{margin:0;font-size:20px;letter-spacing:0.6px}
+  .title p{margin:0;font-size:12px;color:var(--muted)}
+
+  .card{
+    background:var(--panel);
+    padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);
+  }
+  .auth{
+    display:flex;flex-direction:column;gap:10px;margin-top:12px;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);
+    background:linear-gradient(180deg, rgba(255,255,255,0.018), rgba(255,255,255,0.008));
+    color:va
+r(--accent);cursor:pointer;font-weight:600;
+    box-shadow:none;
+  }
+  .btn:hover{transform:translateY(-2px);transition:all .15s}
+  .btn.secondary{color:#d0d7e2;background:transparent;border:1px dashed rgba(255,255,255,0.03);font-weight:600}
+  .stat{
+    display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--muted);font-size:13px;
+  }
+
+  /* center */
+  .main{
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:center}
+  .search{
+    background:var(--glass);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);
+    display:flex;gap:8px;align-items:center;
+  }
+  .search input{background:transparent;border:0;color:inherit;outline:none;width:100%}
+
+  /* chat */
+  .chat{
+    height:420px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+    border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .messages{flex:1;overflow:auto;padding-right:6px;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:75%;padding:8px 10px;border-radius:10px; font-size:14px}
+  .msg.me{align-self:flex-end;background:linear-gradient(90deg, rgba(30,215,96,0.12), rgba(30,215,96,0.06));color:#e8ffee}
+  .msg.other{align-self:flex-start;background:rgba(255,255,255,0.02);color:var(--muted)}
+  .chat-input{display:flex;gap:8px}
+  .chat-input input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit;outline:none}
+
+  /* right */
+  .side{
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .top3{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
+  .player{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px}
+  .player .avatar{width:48px;height:48;border-radius:8px;background:linear-gradient(135deg,#0f1720,#0b1320);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-size:18px}
+  .player .meta{flex:1}
+  .player .meta b{display:block}
+  .player .score{font-weight:700;color:var(--accent)}
+
+  .rules, .map{
+    padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02);
+    height:220px;overflow:auto;
+  }
+  .map.dark{
+    background:linear-gradient(180deg,#000000, #040506);
+    display:flex;align-items:center;justify-content:center;color:#777;border:1px solid rgba(255,255,255,0.02)
+  }
+
+  footer{grid-column:1/-1;margin-top:6px;color:var(--muted);font-size:13px;text-align:center}
+  /* responsive */
+  @media(max-width:980px){
+    .container{grid-template-columns:1fr;padding:16px}
+    .side{order:3}
+    .brand{justify-content:center}
+  }
+</style>
+</head>
+<body>
+  <div class="container" role="main">
+    <div>
+      <div class="brand">
+        <div class="logo" role="img" aria-label="PolitCave logo"></div>
+        <div class="title">
+          <h1>PolitCave</h1>
+          <p>Военно-политический сервер — Minecraft</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Аккаунт</strong>
+        <div class="auth">
+          <button id="btn-login" class="btn">
+            <img src="https://i.yapx.ru/a11TX.png" alt="" style="width:20px;height:20px;border-radius:4px"> Войти через игровой аккаунт
+          </button>
+          <button id="btn-guest" class="btn secondary">Войти к�
+�к гость</button>
+          <div class="stat">
+            <span>Онлайн игроков</span>
+            <div style="flex:1"></div>
+            <strong id="online-count">12</strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="card">
+        <strong>Поиск по игрокам</strong>
+        <div style="height:8px"></div>
+        <div class="search">
+          <input id="search" placeholder="Найти игрока (ник или UUID)"/>
+          <button class="btn secondary" id="searchBtn">Найти</button>
+        </div>
+        <div style="height:8px"></div>
+        <small style="color:var(--muted)">Быстрый поиск по локальным данным. Для полного поиска нужен сервер.</small>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="panel-head">
+        <div><strong>Общий чат сервера</strong><div style="font-size:13px;color:var(--muted)">Общайтесь с игроками</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="font-size:13px;color:var(--muted)">Статус сервера</div>
+          <div style="width:10px;height:10px;border-radius:50%;background:var(--accent)"></div>
+        </div>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="messages" id="messages" aria-live="polite">
+          <!-- сообщения будут тут -->
+        </div>
+
+        <div class="chat-input">
+          <input id="msgInput" placeholder="Написать сообщение..." />
+          <button id="sendBtn" class="btn">Отправить</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px;">
+        <strong>Новости и события</strong>
+        <ul style="margin:10px 0 0 18px;color:var(--muted)">
+          <li>Новый апдейт фракций — 14.10.2025</li>
+          <li>Рейды сезона стартуют — 20.10.2025</li>
+          <li>Турнир топов — регистрация открыта</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="top3">
+        <strong>Лучший топ игроков</strong>
+        <div style="height:8px"></div>
+
+        <div class="player" style="background:linear-gradient(90deg, rgba(255,215,130,0.03), transparent);">
+          <div class="avatar">1</div>
+          <div class="meta"><b>Gon_SHR</b><span style="color:var(--muted);font-size:13px">Лидер сервера</span></div>
+          <div class="score">5890</div>
+        </div>
+
+        <div class="player">
+          <div class="avatar">2</div>
+          <div class="meta"><b>Gon_SHR</b><span style="color:var(--muted);font-size:13px">Лучший боец</span></div>
+          <div class="score">4
+120</div>
+        </div>
+
+        <div class="player">
+          <div class="avatar">3</div>
+          <div class="meta"><b>Gon_SHR</b><span style="color:var(--muted);font-size:13px">Тактик</span></div>
+          <div class="score">3010</div>
+        </div>
+      </div>
+
+      <div class="rules" id="rules">
+        <strong>Правила сервера</strong>
+        <ol style="margin:8px 0 0 18px;color:var(--muted)">
+          <li>Уважение к игрокам</li>
+          <li>Запрещены читерство и эксплойты</li>
+          <li>Не нарушать лор и игровые механики</li>
+          <li>Следовать указаниям администраторов</li>
+        </ol>
+      </div>
+
+      <div class="map dark" id="map">
+        <div>
+          <strong>Карта сервера</strong>
+          <div style="margin-top:8px;color:#555">Темный экран — карта будет добавлена позже</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>PolitCave © 2025 — Военно-политический сервер Minecraft</footer>
+  </div>
+
+<script>
+  // Простейшая клиентская логика для чата и имитации входа
+  (function(){
+    const messagesEl = document.getElementById('messages');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const loginBtn = document.getElementById('btn-login');
+    const guestBtn = document.getElementById('btn-guest');
+    const onlineCount = document.getElementById('online-count');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchInput = document.getElementById('search');
+    let username = localStorage.getItem('pc_username') || null;
+    let online = parseInt(localStorage.getItem('pc_online') || '12',10);
+
+    // начальные сообщения
+    const initial = [
+      {who:'other',name:'Server',text:'Добро пожаловать на PolitCave!'},
+      {who:'other',name:'Guide',text:'Напишите в чат, чтобы взаимодействовать с игроками.'},
+    ];
+    function renderMessages(list){
+      messagesEl.innerHTML='';
+      list.forEach(m=>{
+        const div=document.createElement('div');
+        div.className='msg '+(m.who==='me'?'me':'other');
+        div.textContent=(m.who==='me' ? (username?username:'Вы') + ': ' + m.text : m.name + ': ' + m.text);
+        messagesEl.appendChild(div);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    let msgs = JSON.parse(localStorage.getItem('pc_msgs') || 'null');
+    if(!msgs){ msgs = initial; localStorage.setItem('pc_msgs', JSON.stringify(msgs));}
+    renderMessages(msgs);
+
+    sendBtn.addEventListener('click', ()=>{
+      const v = msgInput.value.trim();
+      if(!v) return;
+      const m = {who:'me',name:username||'Guest',text:v};
+      msgs.push(m);
+      localStorage.setItem('pc_msgs', JSON.stringify(msgs));
+      renderMessages(msgs);
+      msgInput.value='';
+      // имитация ответа бота
+      setTimeout(()=>{ msgs.push({who:'other',name:'Community',text:'Принято: '+v}); localStorage.setItem('pc_msgs', JSON.stringify(msgs)); renderMessages(msgs); }, 800);
+    });
+    msgInput.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ sendBtn.click(); } });
+
+    guestBtn.addEventListener('click', ()=>{
+      username = 'Гость_' + Math.floor(Math.random()
+*9999);
+      localStorage.setItem('pc_username', username);
+      alert('Вы вошли как '+username);
+    });
+
+    loginBtn.addEventListener('click', ()=>{
+      // имитация "войти через игровой аккаунт"
+      const nick = prompt('Введите игровой ник (пример: Gon_SHR):', 'Gon_SHR');
+      if(nick){
+        username = nick;
+        localStorage.setItem('pc_username', username);
+        alert('Вход выполнен как ' + username + '\nЭто демонстрационная реализация.');
+      }
+    });
+
+    // поиск по локальным игрокам (имитация)
+    searchBtn.addEventListener('click', ()=>{
+      const q = searchInput.value.trim().toLowerCase();
+      if(!q){ alert('Введите запрос'); return; }
+      // простая имитация: если запрос совпадает с Gon_SHR или содержит gon, показываем профиль
+      if(q.includes('gon') || q.includes('gon_shr') || q==='gon_shr'){
+        alert('Найден игрок Gon_SHR\nРанг: Лидер\nСчет: 5890');
+      } else {
+        alert('Игрок не найден (имитация). Попробуйте Gon_SHR.');
+      }
+    });
+
+    // имитация изменения онлайна
+    setInterval(()=>{ online = Math.max(3, online + (Math.random()>0.5?1:-1)); onlineCount.textContent = online; localStorage.setItem('pc_online', online); }, 5000);
+
+    // функция для быстрого обновления топа (везде Gon_SHR)
+    // Просто демонстрация — в реальном проекте данные берутся с сервера.
+  })();
+</script>
+</body>
+</html>
